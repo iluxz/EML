@@ -35,7 +35,7 @@ soundCue
 }
 ```
 - .wav must be: mono, 44100 Hz, 16-bit, no LIST/metadata chunks
-- Must be in a .pack to load (loose files don't work)
+- Loose .sound files work fine in `Sounds\Custom\`
 
 ### .scene (Compiled maps)
 - Baked binary (HD_CHUNK) with embedded geometry
@@ -107,7 +107,6 @@ The short version:
 - `hdWAVLoad` rejects WAVs with LIST/metadata chunks
 - NavMeshes can cause crashes during gameplay
 - Edith crashes on large maps (stack buffer overflow in haydee.dll)
-- Loose audio files don't load — must be in .pack
 
 ## Safety Tools
 - `auto_backup.py` — watches .edith files, backs up on change (validates before backup)
