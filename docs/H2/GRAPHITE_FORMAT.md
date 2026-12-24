@@ -57,13 +57,22 @@ y: int    (editor Y position)
 index: int (node index, 0-based)
 ```
 
-## Link Entries
-Each link connects two nodes:
+## Link Entries (Detailed)
+Each link connects an output pin of one node to an input pin of another:
+
 ```
-link: (null)     — link marker
-input: ...       — input node reference
-output: ...      — output node reference
+link: (null)           — link marker
+input: (14+ bytes)     — input reference
+output: (16+ bytes)    — output reference
 ```
+
+**Input field format:** int32 (node index) + int32 (pin index) + ASCII string (pin name, null-terminated)
+- Example: `06 00 00 00 05 00 00 00 49 6e 70 75 74 00` = node=6, pin=5, name="Input"
+
+**Output field format:** int32 (node index) + int32 (pin index) + ASCII string (pin name, null-terminated)
+- Example: `00 00 00 00 07 00 00 00 4f 6e 41 70 70 6c 79 00` = node=0, pin=7, name="OnApply"
+
+So links are: input node index → input pin, output node index → output pin, with pin names for identification.
 
 ## Property References (pObj, pBool, pLocate, etc.)
 Property references link graph nodes to actor/component properties:
