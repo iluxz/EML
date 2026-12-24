@@ -93,9 +93,51 @@ editorOnly: 0/1    — editor-only flag
 - H1: simple input/output node connections
 - H2: complex node types with property references (pObj, pBool, pLocate, etc.)
 
-## Notes
-- The Graphite format is significantly more complex than H1's director graph
-- Property references (pObj, pBool, pLocate) link graph nodes to actor properties
-- Multiple graphs can exist in a single map
-- Graph positions (x, y) are editor canvas coordinates, not world coordinates
-- The format is still being reverse-engineered; full node/link parsing is not yet complete
+## Graph Structure (Detailed)
+A Graphite graph consists of:
+
+1. **Header**: `graph` marker, `x`/`y` (editor canvas position)
+2. **Section markers**: `nodes` and `links`
+3. **Node type definitions**: ASCII strings listing node types used (OnInteract, Branch, Enable, SoundFX, etc.)
+4. **Node instances**: Each node has:
+   - `x`, `y` (int): position in graph editor
+   - `index` (int): node index (0-based)
+   - Optional properties: `valueA`, `valueB`, `target`, `class`, `count`, etc.
+5. **Node properties**: Various property references:
+   - `pLocate`: property location (ASCII string, e.g. "Interactive", "HandSoundR", "pLocate")
+   - `target`: target actor name (ASCII string)
+   - `class`: class name (ASCII string, e.g. "CreeperHandR")
+   - `sound`: sound file path (UTF-16LE)
+   - `event`: event name (ASCII string)
+   - `valueA`, `valueB`: values (type=6, raw data)
+   - `count`: count value (int)
+   - `bLogic`, `bLocal`, `bWrite`, `bReady`: boolean flags
+   - `default`: default value
+   - `priority`, `time`, `radius`, `magnitude`, `duration`: numeric parameters
+
+## Node Position Format
+Each node is represented by 3 consecutive fields:
+```
+x: int    (editor X position, stored as int/float)
+y: int    (editor Y position, stored as int/float)
+index: int (node index, 0-based)
+```
+
+## Node Property Format
+Properties follow node positions. Common properties:
+- `valueA: (null)` / `valueB: (null)` — value slots
+- `target: "Saw"` — target actor/component name
+- `class: "CreeperHandR"` — class reference
+- `count: 1` — count
+- `pLocate: "Interactive"` — property location reference
+- `sound: "Sounds\..."` — sound file path (UTF-16LE)
+- `event: "OnDenied"` — event name
+
+## Property References (pObj, pBool, pLocate, etc.)
+The user reports seeing `pObj` and `pBool` references. These are property references that link graph nodes to actor/component properties. In parsed data, we see `pLocate` references to components like "Interactive", "HandSoundR", "pLocate".
+
+## Multiple Graphs
+A single .edith file can contain multiple Graphite graphs. Each graph is a separate `graph:` section with its own nodes and links.
+
+## Graph Editor Coordinates
+The `x` and `y` values on the `graph:` line are the graph editor canvas offset (viewport position), not node positions. Individual nodes have their own `x`/`y` coordinates.
