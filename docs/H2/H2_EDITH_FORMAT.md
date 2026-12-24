@@ -111,8 +111,10 @@ A Python writer has been implemented and verified with round-trip testing. The w
 - Matrix fields (local, freeze) are 64 bytes (16 floats)
 - String fields use length-prefixed ASCII or UTF-16LE
 - The generated file parses back correctly with all fields intact
+- Supports multiple actors with multiple components
+- Tested with 2-actor, 2-component configuration (4031 bytes)
 
-**Writer script:** `C:\Users\Can\AppData\Local\Temp\opencode\write_edith.py` (template for minimal .edith files)
+**Writer script:** `C:\Users\Can\AppData\Local\Temp\opencode\write_edith2.py` (template for multi-actor .edith files)
 
 
 ## Verified Stats (Main.edith)
