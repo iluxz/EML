@@ -9,6 +9,7 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [GRAPHITE_FORMAT.md](GRAPHITE_FORMAT.md) — Graphite node graph system (replaces H1 director graph)
 - [H2_MTL_FORMAT.md](H2_MTL_FORMAT.md) — Material file format
 - [H2_MESH_FORMAT.md](H2_MESH_FORMAT.md) — Geometry/mesh file format
+- [H2_SKIN_FORMAT.md](H2_SKIN_FORMAT.md) — Skeletal animation/skin format
 
 ## Key Differences from Haydee 1
 1. **HD_DATA_TXT 300 → HD_CHUNK**: All text formats are now binary
@@ -30,6 +31,8 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [x] .scene format partially parsed (nested actors/components)
 - [x] .edith format partially parsed (top-level structure, actors, components)
 - [x] Graphite format partially parsed (graph structure, node types, positions)
+- [x] .skin format partially parsed (weights, binds, bone names)
+- [H2_SKIN_FORMAT.md](H2_SKIN_FORMAT.md) — Skeletal animation/skin format
 - [ ] Full .edith writer (binary generation)
 - [ ] Full .scene parser (all component types)
 - [ ] Graphite node/link full parsing
