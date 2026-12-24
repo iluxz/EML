@@ -18,7 +18,17 @@ Actor: (null)
 ```
 
 ## Actor Markers (Top-Level)
-Before the actor data, there are N `Actor: (null)` markers (one per actor). These are just count/index markers — the actual actor data follows after the last marker. The number of markers equals the number of actors.
+Before the actor data, there are N `Actor: (null)` markers (one per actor). These are **not** just count markers — each marker's offset field points to the corresponding actor's name in the string table.
+
+- Field 6 (first Actor): type=0, offset=0 → str_table + 0 = "Actor098" (first actor's name)
+- Field 7 (second Actor): type=0, offset=332 → str_table + 332 = "Actor099" (second actor's name)
+
+So the string table starts with actor names, and the Actor markers reference them. This is like a table of contents.
+
+For "edith", "content", "var", "view", "director" fields, type=0 and offset=0 means "no data" (section markers only).
+
+## String Table Layout
+The string table starts with actor names (one per actor), followed by other strings (mesh paths, material paths, component names, etc.). Actor markers' offsets point to their corresponding names. The number of markers equals the number of actors.
 
 ## Actor Structure
 Each actor starts when a `name` field is immediately followed by a `frozen` field. Actor names can be any string (not just "ActorXXX").
