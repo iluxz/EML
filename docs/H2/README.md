@@ -8,6 +8,7 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [H2_EDITH_FORMAT.md](H2_EDITH_FORMAT.md) — .edith map file structure (actors, components, director, preview)
 - [GRAPHITE_FORMAT.md](GRAPHITE_FORMAT.md) — Graphite node graph system (replaces H1 director graph)
 - [H2_MTL_FORMAT.md](H2_MTL_FORMAT.md) — Material file format
+- [H2_SCENE_FORMAT.md](H2_SCENE_FORMAT.md) — Scene file format (actors, components, 216 field types)
 - [H2_MESH_FORMAT.md](H2_MESH_FORMAT.md) — Geometry/mesh file format
 - [H2_SKIN_FORMAT.md](H2_SKIN_FORMAT.md) — Skeletal animation/skin format
 
@@ -30,6 +31,7 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [x] .mesh format partially parsed
 - [x] .scene format partially parsed (nested actors/components)
 - [x] .edith format partially parsed (top-level structure, actors, components)
+- [x] .scene format partially parsed (nested actors/components, 216 field types)
 - [x] Graphite format partially parsed (graph structure, node types, positions)
 - [x] .skin format partially parsed (weights, binds, bone names)
 - [H2_SKIN_FORMAT.md](H2_SKIN_FORMAT.md) — Skeletal animation/skin format
