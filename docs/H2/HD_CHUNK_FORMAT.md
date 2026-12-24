@@ -53,5 +53,6 @@ HD_CHUNK is **recursive**. Container fields (type=0, name="Actor", "StaticMesh",
 
 ## Tools
 - Python parser: `hdchunk_parse7.py` (reads .mtl, .mesh, .scene, .edith)
+- Python writer: `write_mtl2.py` (writes .mtl, round-trip verified)
 - Ghidra: `D:\multipurpose\ghidra_12.2_PUBLIC\` (for decompilation if needed)
 - ImHex patterns: `D:\multipurpose\projects\eml-repo\edith2\patterns\`

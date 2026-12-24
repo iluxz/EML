@@ -35,7 +35,7 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [x] Graphite format partially parsed (graph structure, node types, positions)
 - [x] .skin format partially parsed (weights, binds, bone names)
 - [H2_SKIN_FORMAT.md](H2_SKIN_FORMAT.md) — Skeletal animation/skin format
-- [ ] Full .edith writer (binary generation)
+- [x] HD_CHUNK writer (binary generation) — round-trip verified
 - [ ] Full .scene parser (all component types)
 - [ ] Graphite node/link full parsing
 - [ ] H1 → H2 conversion tool
