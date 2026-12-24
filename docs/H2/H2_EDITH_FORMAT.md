@@ -103,8 +103,17 @@ links: (null)          — link list follows
 <node values>          — valueA, valueB, etc.
 ```
 
-## Preview
-Field `preview` contains JPEG image data (starts with `FF D8 FF E0`), size ~131KB.
+## Writing .edith Files
+A Python writer has been implemented and verified with round-trip testing. The writer uses the same HD_CHUNK container format. Key points:
+- Actor markers (N × "Actor") must be written first
+- Actor data blocks follow, each starting with `name: ActorXXX`
+- Component types are section markers
+- Matrix fields (local, freeze) are 64 bytes (16 floats)
+- String fields use length-prefixed ASCII or UTF-16LE
+- The generated file parses back correctly with all fields intact
+
+**Writer script:** `C:\Users\Can\AppData\Local\Temp\opencode\write_edith.py` (template for minimal .edith files)
+
 
 ## Verified Stats (Main.edith)
 - Total fields: 22586
