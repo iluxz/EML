@@ -27,8 +27,27 @@ So the string table starts with actor names, and the Actor markers reference the
 
 For "edith", "content", "var", "view", "director" fields, type=0 and offset=0 means "no data" (section markers only).
 
-## String Table Layout
-The string table starts with actor names (one per actor), followed by other strings (mesh paths, material paths, component names, etc.). Actor markers' offsets point to their corresponding names. The number of markers equals the number of actors.
+## String Table Layout (CRITICAL)
+The string table is **organized by actor**, not by field order. Each actor's data (name + matrices + properties) is stored as a contiguous block.
+
+```
+[str_table + 0]:     Actor098 name (13 bytes: 4 + 8 + 1)
+[str_table + 13]:    Actor098 data (matrices, ints, etc.) — 319 bytes
+[str_table + 332]:   Actor099 name (13 bytes)
+[str_table + 345]:   Actor099 data — ...
+...
+[str_table + 327866]: preview JPEG (137748 bytes)
+...
+```
+
+Actor markers' offsets point to their corresponding actor names. The offset for Actor N is the byte position of "ActorN" in the string table.
+
+This means the writer must:
+1. Build the string table with actor names and data in contiguous blocks
+2. Set Actor marker offsets to point to actor names
+3. Other fields (components, etc.) reference data within their actor's block
+
+This is more complex than a simple field-by-field append. The data table is organized by entity, not by field. The number of markers equals the number of actors.
 
 ## Actor Structure
 Each actor starts when a `name` field is immediately followed by a `frozen` field. Actor names can be any string (not just "ActorXXX").
