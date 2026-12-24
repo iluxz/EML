@@ -35,7 +35,7 @@ Haydee 2 (and 3) use the HDAurora engine. All file formats that were text-based 
 - [x] .edith format fully parsed (actors, components, properties, graphite)
 - [x] Graphite format partially parsed (node types, positions, links, properties)
 - [x] .save format identified (HD_CHUNK, 3718 fields, 296 unique names)
-- [x] .edith writer (binary generation) — round-trip verified
+- [x] .edith writer (binary generation) - round-trip verified (2 actors, 5 components, 104 fields)
 - [ ] Full .scene parser (all component types)
 - [ ] Graphite node/link full parsing
 - [ ] H1 → H2 conversion tool
