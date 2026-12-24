@@ -7,65 +7,88 @@ In Haydee 1, `.edith` files were UTF-16LE text (HD_DATA_TXT 300). In Haydee 2/3,
 ```
 edith: (null)          — type marker
 content: (null)        — type marker
-var: (null)            — variables section
-view: (null)           — view/camera section
+var: (null)            — variables section (often empty)
+view: (null)           — view/camera section (often empty)
 director: (null)       — director section (top-level, often empty)
 preview: (JPEG)        — map preview image (131K+ bytes)
-Actor: (null)          — actor entry (repeated thousands of times)
+Actor: (null)          — actor marker (repeated N times, N = number of actors)
 Actor: (null)
 ...
+<actor data blocks follow>
 ```
 
+## Actor Markers (Top-Level)
+Before the actor data, there are N `Actor: (null)` markers (one per actor). These are just count/index markers — the actual actor data follows after the last marker. The number of markers equals the number of actors.
+
 ## Actor Structure
-Each actor is a sequence of fields following an `Actor` marker:
+Each actor starts when a `name` field is immediately followed by a `frozen` field. Actor names can be any string (not just "ActorXXX").
+
 ```
-Actor: (null)          — section marker
-name: "ActorName"      — actor name
+name: "Actor098"       — actor name (ASCII)
+frozen: 0/1            — frozen flag
 local: [16 floats]     — local transform matrix (4x4)
-enabled: 1/0           — enabled flag
+freeze: [16 floats]    — freeze transform matrix (4x4)
 serial: int            — serial number
+enabled: 0/1           — enabled flag
+editorOnly: 0/1        — editor-only flag
 locked: 0/1            — locked flag
 active: 0/1            — active flag
 components: (null)     — components section marker
-  StaticMesh: (null)   — component type marker
-  local: [16 floats]   — component local transform
-  global: [16 floats]   — component global transform
+  <ComponentType>: (null)  — component marker
   name: "Mesh"         — component name
-  enabled: 1/0
+  enabled: 0/1
+  editorOnly: 0/1
+  expanded: 0/1
+  selected: 0/1
   serial: int
-  mesh: "Actors\...\Mesh.mesh"  — mesh file path (UTF-16LE)
-  material: "Textures\...\Mat.mtl" — material file path (UTF-16LE)
-  group: int
-  mask: int
-  occlude: int
-  caching: int
-  color: int (-1 = default)
-  colorMid: int
-  colorBack: int
-  colorEmi: int
-  StaticUnion: (null)  — another component type
-  Collision: (null)    — collision component
-  Interactive: (null)  — interactive component
-  Compound: (null)     — compound component
-  Director: (null)     — director/graphite component
-  Sprite: (null)       — sprite component
-  Form: (null)         — form component
-  Ragdoll: (null)      — ragdoll component
-  SkinMesh: (null)     — skin mesh component
-  Socket: (null)       — socket component
+  hidden: 0/1
+  local: [16 floats]   — component local transform
+  freeze: [16 floats]  — component freeze transform
+  [component-specific properties...]
+  <NextComponentType>: (null)
+  ...
+name: "Actor099"       — next actor (detected by name→frozen pattern)
+...
 ```
+
+## Actor Name Detection
+Actor boundaries are detected by the pattern: `name` field followed by `frozen` field. Actor names can be any string. Common names: Actor098, LightBulb879, FormPipe16Bend966, PlayerHero, Camera, Head, etc.
+
+## Component Types Observed (Main.edith)
+| Type | Count | Description |
+|------|-------|-------------|
+| Form | 192 | Form/geometry component |
+| StaticMesh | 83 | Static mesh component |
+| Compound | 51 | Physics compound body |
+| Rotate | 29 | Rotation component |
+| Sprite | 8 | Sprite component |
+| Collision | 7 | Collision component |
+| StaticUnion | 5 | Combined mesh (union) |
+| Skeleton | 3 | Skeleton component |
+| Ragdoll | 3 | Ragdoll physics |
+| Heap | 2 | Heap component |
+| Interactive | 2 | Interactive component |
+| View | 2 | View/camera component |
+| PointLight | 2 | Point light |
+| CSGFill | 1 | CSG fill |
+| GI | 1 | Global illumination |
+| Socket | 1 | Socket attachment |
+| Reflection | 1 | Reflection probe |
+| OnScene | 1 | Scene event |
 
 ## Key Differences from Haydee 1
 - **No HD_DATA_TXT 300 header** — everything is binary HD_CHUNK
 - **Director graph replaced by Graphite** — "Director" is now a component on actors, "graph" is a separate top-level section
-- **Bots**: no longer spawn via right-click menu. Must spawn a dynamic actor and attach a bot model component
+- **Bots**: no longer spawn via right-click menu. Must spawn a dynamic + attach bot model
 - **All component types are section markers** — no nested HD_CHUNKs, flat field list
 - **Strings are UTF-16LE** for file paths, ASCII for names
+- **Actor markers**: N "Actor" markers at top (count), then actor data blocks
 
 ## Director Section (Top-Level)
 ```
 director: (null)       — section marker (often empty in simple maps)
 ```
+Graphite graphs may be stored here or in a separate "graph" section.
 
 ## Graphite Section
 See GRAPHITE_FORMAT.md for details. Graphs appear as:
@@ -81,14 +104,11 @@ links: (null)          — link list follows
 ```
 
 ## Preview
-Field `preview` contains JPEG image data (starts with `FF D8 FF E0`).
+Field `preview` contains JPEG image data (starts with `FF D8 FF E0`), size ~131KB.
 
-## Component Types Observed
-- StaticMesh, StaticUnion, Collision, Interactive, Compound
-- Director, Sprite, Form, Ragdoll, SkinMesh, Socket
-- Sound, Travel (from H1, may still exist)
-
-## File Size Reference
-- Main.edith: 1.5 MB (22586 fields)
-- N7_SEC_Shuttle.scene: 2.2 MB (7458 fields)
-- Area.mtl: 607 bytes (10 fields)
+## Verified Stats (Main.edith)
+- Total fields: 22586
+- Actor markers: 260
+- Actors parsed: 260
+- Total components: 394
+- Unique field names: 216+
