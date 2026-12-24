@@ -6,7 +6,7 @@ Graphite is Haydee 2's replacement for Haydee 1's Director Graph system. It is a
 ## Location in .edith
 Graphite data appears as `graph:` sections within the .edith file. Multiple graphs can exist in a single map. The "Director" component on actors links them to graphs.
 
-## Graph Section Structure (Detailed)
+## Graph Section Structure
 A complete Graphite graph section contains:
 
 1. **Header**: `graph` marker, `x`/`y` (graph editor canvas position)
@@ -17,10 +17,8 @@ A complete Graphite graph section contains:
    - `index` (int): node index (0-based)
    - Optional properties: `valueA`, `valueB`, `target`, `class`, `count`, `pLocate`, `sound`, `event`, `default`, `priority`, `time`, `radius`, `magnitude`, `duration`, `target`, `pin`, `outputEx`, `sync`, `bLocal`, `bWrite`, `bLogic`, `bReady`, `color`, `colorMid`, `colorBack`, `colorEmi`, `looped`, `overlap`
 5. **Node properties**: Various property references and values
-6. **Link entries**: Each link has:
-   - `link`: (null) marker
-   - `input`: input node reference
-   - `output`: output node reference
+6. **Link markers**: N × `link` (count)
+7. **Link data**: N pairs of `input` + `output` (interleaved)
 
 ## Node Type Definitions
 Common node types found in H2 maps:
@@ -62,7 +60,7 @@ Graphite stores links in a specific format:
 
 1. **Section marker**: `links: (null)` — declared upfront
 2. **Link markers**: N × `link: (null)` — one per link (count)
-3. **Link data**: N pairs of `input` + `output` fields (interleaved)
+3. **Link data**: N pairs of `input` + `output` (interleaved)
 
 **Input field format:** int32 (node index) + int32 (pin index) + ASCII string (pin name, null-terminated)
 - Example: `06 00 00 00 05 00 00 00 49 6e 70 75 74 00` = node=6, pin=5, name="Input"
@@ -70,7 +68,7 @@ Graphite stores links in a specific format:
 **Output field format:** int32 (node index) + int32 (pin index) + ASCII string (pin name, null-terminated)
 - Example: `00 00 00 00 07 00 00 00 4f 6e 41 70 70 6c 79 00` = node=0, pin=7, name="OnApply"
 
-So links are: input node index → input pin, output node index → output pin, with pin names for identification. The link markers are a count/list, and the input/output pairs are interleaved.
+So links are: input node index → input pin, output node index → output pin, with pin names for identification.
 
 ## Property References (pObj, pBool, pLocate, etc.)
 Property references link graph nodes to actor/component properties:
@@ -90,6 +88,20 @@ Property references link graph nodes to actor/component properties:
 - `color`, `colorMid`, `colorBack`, `colorEmi`: color values
 - `looped`: loop flag (0/1)
 - `overlap`: overlap flag
+
+## Node Property Types (by byte size)
+| Type (bytes) | Description |
+|-------------|-------------|
+| 0 | null (no value) |
+| 4 | int32 or float32 |
+| 6 | 2 int32s or raw data |
+| 8 | 2 ints (target field) |
+| 9-24 | ASCII string (length-prefixed, null-terminated) |
+| 48 | UTF-16LE string (lockImage) |
+| 56 | UTF-16LE string (sound) |
+| 62/64/66/68/78 | UTF-16LE string (mesh, skin, material, skeleton, ragdoll) |
+| 64 | 16 floats (4x4 matrix: local/freeze) |
+| 4704 | raw data (data field) |
 
 ## Multiple Graphs
 A single .edith file can contain multiple Graphite graphs. Each graph is a separate `graph:` section with its own nodes and links.
@@ -117,5 +129,5 @@ editorOnly: 0/1    — editor-only flag
 ## Notes
 - The Graphite format is significantly more complex than H1's director graph
 - Property references (pObj, pBool, pLocate) link graph nodes to actor properties
-- The format is still being reverse-engineered; full node/link parsing is not yet complete
 - A parsed graph section contains ~396 fields for a moderately complex map
+- Full node/link parsing is now understood; remaining work is building a parser/writer
